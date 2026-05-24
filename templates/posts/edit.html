@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}글 수정 — 익명 게시판{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">글 수정</h1>
+</div>
+
+{% if not verified %}
+  <!-- 비밀번호 확인 단계 -->
+  <div class="card" style="max-width:420px; margin:0 auto;">
+    <p class="modal-title" style="margin-bottom:var(--spacing-lg);">비밀번호 확인</p>
+    <form method="POST" action="/posts/{{ post.id }}/edit">
+      <input type="hidden" name="action" value="verify" />
+      <div class="form-group">
+        <label for="password">비밀번호</label>
+        <input type="password" id="password" name="password" class="form-control"
+               placeholder="작성 시 입력한 비밀번호" autocomplete="current-password" autofocus />
+        {% if errors.get('password') %}
+          <p class="form-error">{{ errors.password }}</p>
+        {% endif %}
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <a href="/posts/{{ post.id }}" class="btn btn-ghost btn-sm">취소</a>
+        <button type="submit" class="btn btn-primary btn-sm">확인</button>
+      </div>
+    </form>
+  </div>
+
+{% else %}
+  <!-- 수정 폼 -->
+  <div class="card">
+    <form method="POST" action="/posts/{{ post.id }}/edit">
+      <input type="hidden" name="action" value="save" />
+      <input type="hidden" name="verified_pw" value="{{ verified_pw }}" />
+
+      <div class="form-group">
+        <label for="title">제목 <span style="color:var(--color-danger);">*</span></label>
+        <input type="text" id="title" name="title" class="form-control"
+               placeholder="제목을 입력하세요"
+               value="{{ request.form.get('title', post.title) }}" />
+        {% if errors.get('title') %}
+          <p class="form-error">{{ errors.title }}</p>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="content">내용 <span style="color:var(--color-danger);">*</span></label>
+        <textarea id="content" name="content" class="form-control">{{ request.form.get('content', post.content) }}</textarea>
+        {% if errors.get('content') %}
+          <p class="form-error">{{ errors.content }}</p>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="nickname">닉네임</label>
+        <input type="text" id="nickname" name="nickname" class="form-control"
+               value="{{ request.form.get('nickname', post.nickname) }}"
+               placeholder="미입력 시 '익명'으로 표시됩니다" />
+      </div>
+
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:var(--spacing-xl);">
+        <a href="/posts/{{ post.id }}" class="btn btn-ghost">취소</a>
+        <button type="submit" class="btn btn-primary">저장</button>
+      </div>
+    </form>
+  </div>
+{% endif %}
+{% endblock %}

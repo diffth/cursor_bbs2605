@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}익명 게시판{% endblock %}</title>
+  <style>
+    /* ── DESIGN.md 토큰 ─────────────────────────────────── */
+    :root {
+      --color-background:       #fcfaf7;
+      --color-on-background:    #423d38;
+      --color-surface:          #f3f4f6;
+      --color-surface-elevated: #ffffff;
+      --color-on-surface:       #423d38;
+      --color-on-surface-muted: #797067;
+      --color-outline:          #e3e0dd;
+      --color-primary:          #fe6e00;
+      --color-on-primary:       #ffffff;
+      --color-danger:           #fb2c36;
+      --color-danger-bg:        #fef2f2;
+      --color-danger-border:    #fecaca;
+      --color-danger-strong:    #e11d25;
+      --color-primary-strong:   #ff6b00;
+      --rounded-sm:  6px;
+      --rounded-md:  8px;
+      --rounded-lg:  12px;
+      --spacing-sm:  8px;
+      --spacing-md:  12px;
+      --spacing-lg:  16px;
+      --spacing-xl:  24px;
+      --spacing-2xl: 32px;
+      --shadow-subtle: 0 1px 3px rgba(0,0,0,.10), 0 1px 2px rgba(0,0,0,.06);
+      --font-sans: ui-sans-serif, system-ui, sans-serif;
+    }
+
+    /* ── 리셋 & 기본 ─────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-background);
+      color: var(--color-on-background);
+      min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── 헤더 ────────────────────────────────────────────── */
+    header {
+      background: rgba(0,0,0,.70);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      height: 64px;
+      display: flex;
+      align-items: center;
+      padding: 0 var(--spacing-2xl);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header .logo {
+      color: var(--color-on-primary);
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -.01em;
+    }
+
+    /* ── 레이아웃 ─────────────────────────────────────────── */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: var(--spacing-2xl) var(--spacing-2xl);
+    }
+
+    /* ── 플래시 메시지 ────────────────────────────────────── */
+    .flash-list { list-style: none; margin-bottom: var(--spacing-lg); }
+    .flash-item {
+      background: var(--color-danger-bg);
+      border: 1px solid var(--color-danger-border);
+      color: var(--color-danger);
+      border-radius: var(--rounded-md);
+      padding: var(--spacing-sm) var(--spacing-lg);
+      font-size: .875rem;
+      margin-bottom: var(--spacing-sm);
+    }
+
+    /* ── 버튼 ────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      padding: 0 var(--spacing-lg);
+      border-radius: var(--rounded-sm);
+      font-family: var(--font-sans);
+      font-size: .875rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: background 150ms;
+    }
+    .btn-primary {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+    }
+    .btn-primary:hover { background: var(--color-primary-strong); text-decoration: none; }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--color-outline);
+      color: var(--color-on-surface);
+    }
+    .btn-ghost:hover { background: var(--color-surface); text-decoration: none; }
+    .btn-danger {
+      background: var(--color-danger);
+      color: var(--color-on-primary);
+    }
+    .btn-danger:hover { background: var(--color-danger-strong); text-decoration: none; }
+    .btn-sm { height: 32px; padding: 0 var(--spacing-md); font-size: .8125rem; }
+
+    /* ── 폼 ─────────────────────────────────────────────── */
+    .form-group { margin-bottom: var(--spacing-lg); }
+    .form-group label {
+      display: block;
+      font-size: .875rem;
+      font-weight: 500;
+      color: var(--color-on-surface);
+      margin-bottom: var(--spacing-sm);
+    }
+    .form-control {
+      width: 100%;
+      padding: var(--spacing-sm) var(--spacing-md);
+      border: 1px solid var(--color-outline);
+      border-radius: var(--rounded-md);
+      font-family: var(--font-sans);
+      font-size: .875rem;
+      color: var(--color-on-background);
+      background: var(--color-surface-elevated);
+      outline: none;
+      transition: border-color 150ms;
+    }
+    .form-control:focus { border-color: var(--color-primary); }
+    textarea.form-control { resize: vertical; min-height: 160px; }
+    .form-error {
+      font-size: .8125rem;
+      color: var(--color-danger);
+      margin-top: 4px;
+    }
+    .form-hint {
+      font-size: .8125rem;
+      color: var(--color-on-surface-muted);
+      margin-top: 4px;
+    }
+
+    /* ── 카드 ────────────────────────────────────────────── */
+    .card {
+      background: var(--color-surface-elevated);
+      border: 1px solid var(--color-outline);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-subtle);
+      padding: var(--spacing-xl);
+    }
+
+    /* ── 테이블 ──────────────────────────────────────────── */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr {
+      background: rgba(254,110,0,.05);
+      border-bottom: 1px solid var(--color-outline);
+    }
+    th {
+      text-align: left;
+      padding: 0 var(--spacing-lg);
+      height: 48px;
+      font-size: .75rem;
+      font-weight: 600;
+      letter-spacing: .05em;
+      color: var(--color-primary);
+      text-transform: uppercase;
+    }
+    td {
+      padding: var(--spacing-sm) var(--spacing-lg);
+      font-size: .875rem;
+      color: var(--color-on-surface-muted);
+      border-bottom: 1px solid var(--color-outline);
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--color-surface); }
+    .td-title { color: var(--color-on-background); font-weight: 500; }
+    .td-title a:hover { color: var(--color-primary); text-decoration: none; }
+
+    /* ── 페이지네이션 ─────────────────────────────────────── */
+    .pagination {
+      display: flex;
+      gap: var(--spacing-sm);
+      justify-content: center;
+      margin-top: var(--spacing-xl);
+    }
+    .page-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--rounded-md);
+      font-size: .875rem;
+      border: 1px solid var(--color-outline);
+      color: var(--color-on-background);
+      background: var(--color-surface-elevated);
+    }
+    .page-link:hover { background: var(--color-surface); text-decoration: none; }
+    .page-link.active {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      border-color: var(--color-primary);
+    }
+
+    /* ── 섹션 헤더 ───────────────────────────────────────── */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--spacing-xl);
+    }
+    .page-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -.02em;
+    }
+
+    /* ── 모달 오버레이 ────────────────────────────────────── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.40);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+    }
+    .modal-box {
+      background: var(--color-surface-elevated);
+      border-radius: var(--rounded-lg);
+      box-shadow: 0 20px 25px rgba(0,0,0,.10), 0 8px 10px rgba(0,0,0,.04);
+      padding: var(--spacing-2xl);
+      width: 100%;
+      max-width: 400px;
+    }
+    .modal-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      margin-bottom: var(--spacing-lg);
+    }
+    .modal-actions {
+      display: flex;
+      gap: var(--spacing-sm);
+      justify-content: flex-end;
+      margin-top: var(--spacing-lg);
+    }
+
+    /* ── 상세 본문 ───────────────────────────────────────── */
+    .post-meta {
+      font-size: .8125rem;
+      color: var(--color-on-surface-muted);
+      display: flex;
+      gap: var(--spacing-lg);
+      margin-bottom: var(--spacing-xl);
+      padding-bottom: var(--spacing-lg);
+      border-bottom: 1px solid var(--color-outline);
+    }
+    .post-content {
+      font-size: 1rem;
+      line-height: 1.75;
+      white-space: pre-wrap;
+      min-height: 120px;
+    }
+    .post-actions {
+      display: flex;
+      gap: var(--spacing-sm);
+      margin-top: var(--spacing-xl);
+      padding-top: var(--spacing-lg);
+      border-top: 1px solid var(--color-outline);
+    }
+
+    /* ── 유틸 ────────────────────────────────────────────── */
+    .text-muted { color: var(--color-on-surface-muted); font-size: .875rem; }
+    .mt-lg { margin-top: var(--spacing-lg); }
+    .mt-xl { margin-top: var(--spacing-xl); }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/" class="logo">익명 게시판</a>
+  </header>
+
+  <div class="container">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <ul class="flash-list">
+          {% for msg in messages %}
+            <li class="flash-item">{{ msg }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>
